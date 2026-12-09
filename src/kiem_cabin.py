@@ -199,7 +199,50 @@ def todo3_dms_su_kien_vs_frame(L):
     Sau giờ thực hành, bổ sung nhãn frame ngoài GIA_TRI và hai sự kiện cùng loại chồng nhau.
     Dùng các mã quy tắc trong bảng mã QC để report được chấm đúng loại lỗi.
     """
-    pass
+    # sự kiện -> (cột frame, giá trị, số frame tối thiểu của đoạn thiếu sự kiện)
+    NHAN = {"eyes_closed": ("eye", "closed"), "yawn": ("mouth", "yawn"), "phone": ("gaze", "phone")}
+    for clip, fr in L["frames"].items():
+        so = [int(r["frame"]) for r in fr]
+        # nhãn frame ngoài tập giá trị
+        for cot, gt in GIA_TRI.items():
+            sai = [int(r["frame"]) for r in fr if r[cot] not in gt]
+            for a, b in gop_frame(sai):
+                flag("dms", clip, f"{a}-{b}", "gia_tri_khong_hop_le", "cao", "DMS", f"{cot} ngoài {gt}")
+        # sự kiện gõ đảo start/end đã có cờ end_nho_hon_start: ở đây đổi lại để đối chiếu
+        evs = [{**e, "start": min(int(e["start"]), int(e["end"])), "end": max(int(e["start"]), int(e["end"]))}
+               for e in L["events"].get(clip, [])]
+        # a) sự kiện -> nhãn frame (bỏ sự kiện quá ngắn: đã có cờ su_kien_qua_ngan)
+        for e in evs:
+            cot, gt = NHAN[e["event"]]
+            s, t = e["start"], e["end"]
+            if t - s + 1 < SO_FRAME_TOI_THIEU[e["event"]]:
+                continue
+            trong = [r for r in fr if s <= int(r["frame"]) <= t]
+            if e["event"] == "eyes_closed":
+                for a, b in gop_frame([int(r["frame"]) for r in trong if r["eye"] == "open"]):
+                    flag("dms", clip, f"{a}-{b}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {e['row']}: eyes_closed {s}-{t} nhưng eye=open")
+            elif sum(r[cot] == gt for r in trong) * 2 < len(trong):
+                flag("dms", clip, f"{s}-{t}", "su_kien_vs_frame", "cao", "DMS",
+                     f"dòng {e['row']}: {e['event']} nhưng < 1/2 frame {cot}={gt}")
+        # b) nhãn frame -> sự kiện
+        for ten, (cot, gt) in NHAN.items():
+            for i, j in runs([r[cot] == gt for r in fr]):
+                a, b = so[i], so[j]
+                if b - a + 1 < SO_FRAME_TOI_THIEU[ten]:
+                    continue
+                phu = max((min(b, int(e["end"])) - max(a, int(e["start"])) + 1
+                           for e in evs if e["event"] == ten), default=0)
+                if phu * 2 < b - a + 1:
+                    flag("dms", clip, f"{a}-{b}", "frame_thieu_su_kien", "cao", "DMS",
+                         f"{cot}={gt} {b-a+1} frame, không có sự kiện {ten}")
+        # hai sự kiện cùng loại chồng nhau
+        for i, e in enumerate(evs):
+            for f in evs[i + 1:]:
+                a, b = max(int(e["start"]), int(f["start"])), min(int(e["end"]), int(f["end"]))
+                if e["event"] == f["event"] and a <= b:
+                    flag("dms", clip, f"{a}-{b}", "chong_lan", "cao", "DMS",
+                         f"dòng {e['row']} và {f['row']}: {e['event']} chồng nhau")
 
 def todo4_dms_ear(L):
     """TODO-4 (DMS × Bài 3). EAR đối chiếu nhãn eye — NGƯỠNG THEO TỪNG CLIP.
@@ -209,7 +252,21 @@ def todo4_dms_ear(L):
     Đừng dùng một ngưỡng chung 0,2 cho mọi người: thử rồi xem clip đeo kính trong lô luyện.
     Mỗi cờ là câu hỏi: nhãn sai (mắt nhắm thật) hay điểm Bài 3 sai (lóa kính)? -> mở video.
     """
-    pass
+    for clip, fr in L["frames"].items():
+        so = [int(r["frame"]) for r in fr]
+        ear = {m: [ear_mat(diem_dung_duoc(L, clip, f), m) for f in so] for m in EAR_DIEM}
+        thap = [False] * len(fr)
+        for m, ds in ear.items():
+            mo = [v for v, r in zip(ds, fr) if v is not None and r["eye"] == "open"]
+            if not mo:
+                continue
+            nguong = 0.45 * statistics.median(mo)
+            for k, (v, r) in enumerate(zip(ds, fr)):
+                thap[k] |= r["eye"] == "open" and v is not None and v < nguong
+        for i, j in runs(thap):
+            if j - i + 1 >= 5:
+                flag("dms", clip, f"{so[i]}-{so[j]}", "ear_vs_nhan", "cao", "DMS × Bài 3",
+                     f"eye=open nhưng EAR < 45% trung vị lúc mở ({j-i+1} frame)")
 
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
