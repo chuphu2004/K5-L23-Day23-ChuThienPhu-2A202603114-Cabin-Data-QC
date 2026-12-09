@@ -37,6 +37,19 @@ dms,cab_1007,189-194,su_kien_vs_frame,cao,DMS,dòng 10: eyes_closed 156-194 như
 dms,cab_1007,156-185,chong_lan,cao,DMS,dòng 9 và 10: eyes_closed chồng nhau
 dms,cab_1003,154-171,ear_vs_nhan,cao,DMS × Bài 3,eye=open nhưng EAR < 45% trung vị lúc mở (18 frame)
 dms,cab_1004,92-109,ear_vs_nhan,cao,DMS × Bài 3,eye=open nhưng EAR < 45% trung vị lúc mở (18 frame)
+dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,Trái/phải Bài 3 bị đảo theo tọa độ ảnh
+dms,cab_1005,200-209,trung_point_id,cao,Bài 3,Point ID bị lặp trong cùng frame
+dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,Thiếu toàn bộ điểm của một skeleton
+dms,cab_1006,220-230,occ_va_out,cao,Bài 3,Điểm vừa occluded=1 vừa outside=1
+oms,17,ann=117,thieu_mat_na,cao,Bài 2,ghế S2 belt=fastened nhưng thiếu mặt nạ diagonal
+oms,19,ann=131;132,mat_na_trung,cao,Bài 2,hai mặt nạ giao nhau 92% > 30%
+oms,21,ann=146;145,mat_na_phu_tay,cao,Bài 2,mặt nạ 146 phủ cổ tay 10 của person 145
+oms,33,ann=219,thieu_mat_na,cao,Bài 2,ghế S5 belt=fastened nhưng thiếu mặt nạ diagonal
+oms,38,ann=246,thieu_mat_na,cao,Bài 2,ghế S4 belt=fastened nhưng thiếu mặt nạ diagonal
+oms,23,ann=160,pose_dao_lr,cao,Bài 4,đảo L/R: x(7) >= x(6)
+oms,26,ann=180,pose_occ_out,cao,Bài 4,pose có điểm vừa occluded vừa outside
+oms,28,ann=194,pose_thieu_scope,tb,Bài 4,"chỉ 5/17 điểm Visible, còn mốc đầu nhưng thiếu UNCERTAIN_SCOPE"
+oms,31,ann=206,thieu_pose,cao,Bài 4,person không có pose
 hoso,cab_2078.mp4,ghi_chu,danh_tinh_gps_nang_cao,cao,Ô 2,"toạ độ 21.0131, 105.7768"
 hoso,tran.thi.binh_dms03.mp4,file,danh_tinh_ten_nang_cao,cao,Ô 2,file: tran.thi.binh
 hoso,Nguyen_Van_An_ngap.mp4,file,danh_tinh_ten,cao,Ô 2,file: Nguyen_Van
