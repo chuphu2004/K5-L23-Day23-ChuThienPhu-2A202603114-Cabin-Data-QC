@@ -6,8 +6,8 @@
 
 | MSSV | Họ và tên | Phần việc | Người kiểm chéo |
 | --- | --- | --- | --- |
-| 2A202603114 | Chu Thien Phu | Người 1 · Hồ sơ + DMS: TODO-1, 2, 3, 4; issue hồ sơ/DMS; `prompt_ai.md` | Người 2 |
-| … | … | Người 2 · Bài 3/4 + OMS: TODO-5, 6, 7; issue OMS/Bài 3; Ô 4; soát fork | Chu Thien Phu |
+| 2A202603114 | Chu Thien Phu | Người 1 · Hồ sơ + DMS: TODO-1, 2, 3, 4; issue hồ sơ/DMS; `prompt_ai.md` | Nguyễn Việt Anh |
+| 2A202603095 | Nguyễn Việt Anh | Người 2 · Bài 3/4 + OMS: TODO-5, 6, 7; issue OMS/Bài 3; Ô 4; soát fork | Chu Thien Phu |
 
 | Việc | Người phụ trách | Bằng chứng |
 | --- | --- | --- |
