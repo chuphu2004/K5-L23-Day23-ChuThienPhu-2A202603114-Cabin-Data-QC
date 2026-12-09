@@ -2,7 +2,7 @@
 
 - MSSV: 2A202603114
 - Họ và tên: Chu Thien Phu
-- Tên nhóm: …
+- Tên nhóm: Phú
 
 ## Phần việc và bằng chứng
 
