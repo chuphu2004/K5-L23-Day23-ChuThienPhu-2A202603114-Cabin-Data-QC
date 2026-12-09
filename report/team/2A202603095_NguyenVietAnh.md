@@ -2,7 +2,7 @@
 
 - **MSSV:** 2A202603095
 - **Họ và tên:** Nguyễn Việt Anh
-- **Tên nhóm:** Cabin Data QC (Người 2, làm việc trên nhánh `vanh`)
+- **Tên nhóm:** Phú
 
 ## Phần việc và bằng chứng
 
