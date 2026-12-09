@@ -1,6 +1,6 @@
 # Nhóm Day 23 · Cabin Data QC
 
-- Tên nhóm: Phú
+- Tên nhóm: ChuThienPhu-2A202603114
 - Level/lớp: L2
 - URL fork public: https://github.com/chuphu2004/K5-L23-Day23-ChuThienPhu-2A202603114-Cabin-Data-QC
 
