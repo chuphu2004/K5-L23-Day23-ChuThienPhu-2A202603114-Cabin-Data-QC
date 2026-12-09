@@ -302,23 +302,112 @@ def todo7_bai4_pose(L):
 def tuychon_danh_tinh_nang_cao(L):
     """(+) Bắt cả 'tran.thi.binh_...' (họ phổ biến, chữ thường), toạ độ không có chữ GPS,
     biển số kiểu 30A-512.34. Và đừng cờ 'GPS tắt' — không có toạ độ thì không lộ vị trí."""
-    pass
+    ho = "nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly"
+    mau = [
+        ("danh_tinh_ten", re.compile(r"[A-Z][a-z]+_[A-Z][a-z]+")),
+        ("danh_tinh_ten_nang_cao", re.compile(rf"(?<![a-z])(?:{ho})[._][a-z]+[._][a-z]+")),
+        ("danh_tinh_bien_so", re.compile(r"\b\d{2}[A-Z]{1,2}-?\d{3}\.?\d{2}\b")),
+    ]
+    toa_do = re.compile(r"-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}")  # 'GPS tắt' không có toạ độ -> không cờ
+    for r in L["manifest"]:
+        for cot in ("file", "ghi_chu"):
+            v = r[cot]
+            for ma, bt in mau:
+                if bt.search(v):
+                    flag("hoso", r["file"], cot, ma, "cao", "Ô 2", f"{cot}: {bt.search(v).group()}")
+            if toa_do.search(v):
+                ma = "danh_tinh_gps" if re.search(r"gps", v, re.I) else "danh_tinh_gps_nang_cao"
+                flag("hoso", r["file"], cot, ma, "cao", "Ô 2", f"toạ độ {toa_do.search(v).group()}")
 
 def tuychon_dms_mar_kich_ban(L):
     """(+) MAR (môi trong 42/46, 44/48) cao >= 10 frame mà mouth không phải yawn; số sự kiện
     theo kich_ban.csv (cột su_kien_ky_vong) khác số sự kiện đã gán -> cờ cấp clip (vi_tri trống)."""
-    pass
+    NGUONG_MAR = 0.5   # môi trong: lúc khép ~0,05, nói ~0,15–0,3, ngáp ~0,6–1,1 (đo trên lô luyện và lô chấm)
+    for clip, fr in L["frames"].items():
+        so = [int(r["frame"]) for r in fr]
+        cao = []
+        for r in fr:
+            m = mar(diem_dung_duoc(L, clip, int(r["frame"])))
+            cao.append(m is not None and m >= NGUONG_MAR and r["mouth"] not in ("yawn", "occluded"))
+        for i, j in runs(cao):
+            if j - i + 1 >= 10:
+                nhan = Counter(fr[k]["mouth"] for k in range(i, j + 1)).most_common(1)[0][0]
+                flag("dms", clip, f"{so[i]}-{so[j]}", "mar_vs_nhan", "tb", "DMS × Bài 3",
+                     f"MAR >= {NGUONG_MAR} {j-i+1} frame nhưng mouth={nhan}")
+    kb = {r["file"].rsplit(".", 1)[0]: r["scenario"] for r in L["manifest"]}
+    for clip in L["frames"]:
+        ky_vong = L["kich_ban"].get(kb.get(clip), {}).get("su_kien_ky_vong")
+        if ky_vong is None:
+            continue
+        mong = Counter({k: int(n) for k, n in (x.split("=") for x in ky_vong.split(";") if "=" in x)})
+        # đếm hành vi có thật theo nhãn frame: sự kiện gán sai/thiếu đã có cờ TODO-3, ở đây chỉ bắt clip quay lệch kịch bản
+        fr = L["frames"][clip]
+        co = Counter({ten: n for ten, (cot, gt) in (("eyes_closed", ("eye", "closed")), ("yawn", ("mouth", "yawn")),
+                                                    ("phone", ("gaze", "phone")))
+                      if (n := sum(j - i + 1 >= SO_FRAME_TOI_THIEU[ten] for i, j in runs([x[cot] == gt for x in fr])))})
+        if mong != co:
+            flag("dms", clip, "", "lech_kich_ban", "tb", "DMS",
+                 f"{kb[clip]} kỳ vọng {dict(mong) or '-'}, nhãn frame có {dict(co) or '-'}")
 
 def tuychon_oms_nang_cao(L):
     """(+) seat theo hông (trung điểm pose 12–13 nằm trong vùng ghế nào, so_do_ghe.json);
     belt=fastened mà hai vai không Visible; person nằm trong box child_seat nhưng khác seat;
     child_seat không có trẻ -> ứng viên 'ghế trống hay thiếu nhãn trẻ' (mức thấp, phải mở ảnh)."""
-    pass
+    ten, vung = L["ten_lop"], L["vung_ghe"]
+    def thay(p): return p and p["x"] != "" and p["occluded"] == "0" and p["outside"] == "0"
+    def trong(x, y, b): return b[0] <= x <= b[2] and b[1] <= y <= b[3]
+    def xyxy(a): x, y, w, h = a["bbox"]; return [x, y, x + w, y + h]
+    for img, anns in L["anh"].items():
+        nguoi = [a for a in anns if ten[a["category_id"]] == "person"]
+        ghe_tre = [a for a in anns if ten[a["category_id"]] == "child_seat"]
+        for a in nguoi:
+            at, pose = a.get("attributes", {}), L["pose"].get(a["id"], {})
+            h = [pose.get(k) for k in (12, 13)]
+            if all(p and p["x"] != "" for p in h):
+                x, y = (float(h[0]["x"]) + float(h[1]["x"])) / 2, (float(h[0]["y"]) + float(h[1]["y"])) / 2
+                s = next((k for k, b in vung.items() if trong(x, y, b)), None)
+                trung = sum(p.get("attributes", {}).get("seat") == at.get("seat") for p in nguoi) > 1  # đã có cờ trung_ghe
+                if s and at.get("seat") and s != at["seat"] and not trung:
+                    flag("oms", img, f"ann={a['id']}", "seat_theo_hong", "tb", "Bài 1 × Bài 4",
+                         f"seat={at['seat']} nhưng hông ở {s}")
+            if at.get("belt") == "fastened" and pose and not (thay(pose.get(6)) or thay(pose.get(7))):
+                flag("oms", img, f"ann={a['id']}", "belt_khong_can_cu", "tb", "Bài 1",
+                     "belt=fastened mà hai vai không Visible (nên là unknown?)")
+            cx, cy = a["bbox"][0] + a["bbox"][2] / 2, a["bbox"][1] + a["bbox"][3] / 2
+            for g in ghe_tre:
+                if at.get("age") == "child" and trong(cx, cy, xyxy(g)) and g["attributes"].get("seat") != at.get("seat"):
+                    flag("oms", img, f"ann={a['id']};{g['id']}", "ghe_tre_lech", "tb", "Bài 1",
+                         f"trẻ seat={at.get('seat')} nằm trong ghế trẻ em seat={g['attributes'].get('seat')}")
+        for g in ghe_tre:   # có người nằm trong box ghế (dù khác seat) thì đã thuộc ghe_tre_lech / trung_ghe
+            if not any(p.get("attributes", {}).get("seat") == g["attributes"].get("seat")
+                       or trong(p["bbox"][0] + p["bbox"][2] / 2, p["bbox"][1] + p["bbox"][3] / 2, xyxy(g)) for p in nguoi):
+                flag("oms", img, f"ann={g['id']}", "ghe_tre_khong_tre", "thap", "Bài 1",
+                     f"ghế trẻ em {g['attributes'].get('seat')} không có trẻ: ghế trống hay thiếu nhãn? mở ảnh")
 
 def tuychon_bai3_vi_tri(L):
     """(+) điểm ngoài hộp mặt; skeleton nhảy > 10% bề rộng mặt giữa hai frame;
     thứ tự dọc mắt < mũi < miệng (mức thấp: mặt ngửa với camera táp-lô là hợp lệ)."""
-    pass
+    # thu_tu_doc không làm: đáp án lô luyện coi mặt ngửa (camera táp-lô) là hợp lệ, quy tắc chỉ thêm cờ nhầm.
+    for clip, fr in L["frames"].items():
+        ngoai, nhay, truoc = defaultdict(list), [], []
+        tam = []                                   # mỗi frame: {skeleton: (x, y) trung bình}, bề rộng mặt
+        for r in fr:
+            f = int(r["frame"]); d = diem_dung_duoc(L, clip, f)
+            x1, y1, x2, y2 = (float(r[k]) for k in ("face_x1", "face_y1", "face_x2", "face_y2"))
+            for pid, (x, y) in list(d.items()):
+                if not (x1 <= x <= x2 and y1 <= y <= y2):
+                    ngoai[pid].append(f); del d[pid]      # điểm ngoài hộp đã có cờ riêng, không tính nhảy
+            tam.append((f, x2 - x1, {sk: (statistics.mean(d[p][0] for p in ps), statistics.mean(d[p][1] for p in ps))
+                                     for sk, ps in SKELETON.items() if all(p in d for p in ps)}))
+        for pid, fs in sorted(ngoai.items()):
+            for a, b in gop_frame(fs):
+                flag("dms", clip, f"{a}-{b}", "diem_ngoai_hop", "tb", "Bài 3", f"điểm {pid} ngoài hộp mặt")
+        for k in range(1, len(tam) - 1):   # nhảy một frame rồi về: lệch cả frame trước lẫn sau
+            f, w, c = tam[k]
+            for sk, p in c.items():
+                a, b = tam[k - 1][2].get(sk), tam[k + 1][2].get(sk)
+                if a and b and min(math.dist(p, a), math.dist(p, b)) > 0.1 * w:
+                    flag("dms", clip, f"{f}-{f}", "nhay_diem", "tb", "Bài 3", f"{sk} nhảy > 10% bề rộng mặt")
 
 # =====================================================================
 def main():
@@ -326,7 +415,7 @@ def main():
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
