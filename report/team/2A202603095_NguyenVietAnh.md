@@ -1,6 +1,6 @@
 # Báo cáo cá nhân · Day 23
 
-- **MSSV:** 2A202604095
+- **MSSV:** 2A202603095
 - **Họ và tên:** Nguyễn Việt Anh
 - **Tên nhóm:** Cabin Data QC (Người 2, làm việc trên nhánh `vanh`)
 
