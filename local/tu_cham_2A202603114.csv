@@ -1,7 +1,7 @@
 nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
-"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,,,
-Synthetic & domain gap,Day 17–18,,,
-Pipeline & active learning,Day 19,,,
-Road elements & SVM,Day 20,,,
-Gán nhãn DMS & OMS,Day 21–22,,,
-"Cabin: thu, đồng ý, script QC",Day 23,,"Viết TODO-1–4 + 4 nhóm quy tắc nâng cao (lô luyện: precision 92.9%, recall 100%), 26 issue hồ sơ/DMS có ảnh, bộ thử 5 sai/5 đúng bắt được 2 cờ nhầm của code AI.",Viết unit test riêng cho quy tắc TODO-1/2/4 và quy tắc nâng cao; ôn cách phân biệt cờ sửa nhãn với cờ sửa điểm (ca lóa kính cab_1003).
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,3,"Đề C chọn mẫu đa dạng trong ngân sách: submission.json, data_manifest, evidence/selected.csv, chạy lại được kể cả khi thiếu ảnh gốc, có HANDOFF cho teammate.",Viết lại 3 tiêu chí đa dạng đã dùng ở Day 16 thành checklist để áp vào việc chọn mẫu kiểm tay ngoài cờ ở Ô 4.
+Synthetic & domain gap,Day 17–18,2,"Day 18 đầy đủ: rà nhãn (xoá 28 box nắp capo), domain gap 55,7 điểm AP50, 7 lượt thử augment; Day 17 review 30 ảnh CARLA nhưng phần ảnh AI (report/ai_images.md) còn trống và chưa commit.","Hoàn thành report/ai_images.md của Day 17 (prompt, số ảnh giữ, lỗi ảnh AI) rồi commit và push."
+Pipeline & active learning,Day 19,2,"Chạy đủ baseline + 3 vòng active learning (mAP50 0,543 → 0,593, car 0,778 → 0,875) nhưng mục 4 Phân tích trong REPORT.md chưa viết xong và AP50 truck giảm ở vòng 2.","Viết nốt mục Phân tích của REPORT Day 19, giải thích vì sao truck giảm ở vòng 2 (9 box test, chọn ảnh thiên về xe nhỏ)."
+Road elements & SVM,Day 20,1,"Chưa có bằng chứng bài làm trong máy: thư mục Day20 trống, repo Road-Elements-SVM chỉ có commit gốc của lớp.","Làm lại lab Road elements & SVM: gán nhãn theo taxonomy, chạy road-check, commit bài lên fork."
+Gán nhãn DMS & OMS,Day 21–22,2,"Hoàn thành gói DMS/OMS nhóm G09 (export CVAT, cabin_check, disagreement_log, self_review) nhưng lặp lại lỗi dán shape trùng 3 lần và gán trái/phải ghế theo ảnh sai.","Trước khi gán nhãn, bật hiện mọi nhãn trên CVAT và chạy cabin_check sau mỗi ảnh để bắt shape trùng; ôn quy tắc trái/phải theo ảnh."
+"Cabin: thu, đồng ý, script QC",Day 23,3,"Viết TODO-1–4 + 4 nhóm quy tắc nâng cao (lô luyện: precision 92.9%, recall 100%), 26 issue hồ sơ/DMS có ảnh, bộ thử 5 sai/5 đúng bắt được 2 cờ nhầm của code AI.",Viết unit test riêng cho quy tắc TODO-1/2/4 và quy tắc nâng cao; ôn cách phân biệt cờ sửa nhãn với cờ sửa điểm (ca lóa kính cab_1003).
