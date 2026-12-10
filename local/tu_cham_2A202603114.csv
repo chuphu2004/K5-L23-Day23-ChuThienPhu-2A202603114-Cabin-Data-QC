@@ -1,0 +1,7 @@
+nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,,,
+Synthetic & domain gap,Day 17–18,,,
+Pipeline & active learning,Day 19,,,
+Road elements & SVM,Day 20,,,
+Gán nhãn DMS & OMS,Day 21–22,,,
+"Cabin: thu, đồng ý, script QC",Day 23,,"Viết TODO-1–4 + 4 nhóm quy tắc nâng cao (lô luyện: precision 92.9%, recall 100%), 26 issue hồ sơ/DMS có ảnh, bộ thử 5 sai/5 đúng bắt được 2 cờ nhầm của code AI.",Viết unit test riêng cho quy tắc TODO-1/2/4 và quy tắc nâng cao; ôn cách phân biệt cờ sửa nhãn với cờ sửa điểm (ca lóa kính cab_1003).
