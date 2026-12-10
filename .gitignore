@@ -14,3 +14,4 @@ __pycache__/
 /local/*
 tu_cham_*.csv
 !/local/tu_cham_2A202603114.csv
+!/local/tu_cham_2A202604095.csv

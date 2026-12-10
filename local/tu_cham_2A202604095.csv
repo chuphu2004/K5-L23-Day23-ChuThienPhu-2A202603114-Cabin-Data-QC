@@ -1,0 +1,7 @@
+nhom_ky_nang,buoi,diem_1_den_3,bang_chung (1 câu),viec_cu_the_truoc_Day24
+"Thu thập (theo yêu cầu, theo lỗi model, dataset công khai)",Day 16,2,Đã nắm quy trình kiểm tra dữ liệu đầu vào và ma trận phủ kịch bản,Rà soát lại cách đọc muc_tieu.json
+Synthetic & domain gap,Day 17–18,2,Phân biệt được dữ liệu synthetic không cần phiếu đồng ý và không đưa vào tập test,Kiểm tra lại phần synth_trong_test ở CAB-B01
+Pipeline & active learning,Day 19,2,Hiểu luồng máy quét toàn bộ rồi người chỉ mở xem các ca nghi ngờ,Chuẩn hóa quy trình kiểm chéo với Người 1
+Road elements & SVM,Day 20,2,Áp dụng được cách đọc file JSON/CSV và đối chiếu quy tắc hình học,Ôn lại cách tính IoU và giao vùng đa giác
+Gán nhãn DMS & OMS,Day 21–22,3,Đã cài đặt và xác nhận đúng các quy tắc Bài 2/3/4 (mở ảnh OMS và đối chiếu Bài 3),Ôn lại các ca biên về độ phủ mặt nạ và pose trước Day 24
+"Cabin: thu, đồng ý, script QC",Day 23,3,"Hoàn thành TODO-5, 6, 7 và phần tuỳ chọn đạt 40/40 điểm script trên CAB-L01; xuất 68 cờ và 46 issue cho CAB-B01",Soát lại MSSV trên repo và nộp URL fork + file Ô 5 lên LMS
